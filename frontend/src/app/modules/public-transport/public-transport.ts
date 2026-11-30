@@ -13,6 +13,8 @@ export class PublicTransport implements OnInit, OnDestroy {
   publictransportdata = signal<any>(null);
   detail = input(false, { transform: booleanAttribute });
   loadError = signal(false);
+  maxConnectionsOverview = 6;
+  maxConnectionsDeteil = 10;
 
   async getpublictransportdata(location : string) {
     if(!location){

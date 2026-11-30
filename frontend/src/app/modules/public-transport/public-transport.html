@@ -16,7 +16,8 @@
     @if (loadError()) {
       <p class="error">Abfahrten konnten nicht geladen werden.</p>
     } @else {
-        @for (item of (publictransportdata()?.stationboard ?? []).slice(0, detail() ? 10 : 6); track $index) {
+       <!-- Es werden weniger Verbindungen auf der Overview Seite angezeigt als auf der Detail Seite. -->
+        @for (item of (publictransportdata()?.stationboard ?? []).slice(0, detail() ? maxConnectionsDeteil : maxConnectionsOverview); track $index) {
         <div class="item">
           <p class="text">
             @if (detail()) {
