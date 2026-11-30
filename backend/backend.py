@@ -126,10 +126,15 @@ def get_health_data():
 
 @app.route("/login", methods=["POST"])
 def login_route():
+    ip = request.remote_addr
+    if auth.is_locked(ip):
+        return jsonify({"error": "Zu viele Versuche, bitte kurz warten"}), 429
     data = request.get_json(silent=True)
     token = auth.login(data.get("password") if isinstance(data, dict) else None)
     if token is None:
+        auth.register_failure(ip)
         return jsonify({"error": "Falsches Passwort"}), 401
+    auth.register_success(ip)
     return jsonify({"token": token})
 
 @app.route("/events", methods=["GET"])
@@ -180,6 +185,25 @@ def addEvent():
 def deleteEvent(event_id):
     try:
         db_methods.delete_event(event_id)
+    except Exception as e:
+        return jsonify({"error": "Firestore-Fehler", "details": str(e)}), 500
+    return jsonify({"status": "ok"})
+
+@app.route("/password", methods=["POST"])
+@auth.require_admin
+def change_password():
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"error": "Erwartet old und new"}), 400
+    old, new = data.get("old"), data.get("new")
+    if not isinstance(old, str) or not isinstance(new, str):
+        return jsonify({"error": "Erwartet old und new"}), 400
+    if not 8 <= len(new) <= 100:
+        return jsonify({"error": "Das Passwort braucht 8 bis 100 Zeichen"}), 400
+    if not auth.password_ok(old):
+        return jsonify({"error": "Altes Passwort ist falsch"}), 401
+    try:
+        db_methods.set_password_hash(new)
     except Exception as e:
         return jsonify({"error": "Firestore-Fehler", "details": str(e)}), 500
     return jsonify({"status": "ok"})
