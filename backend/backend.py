@@ -176,5 +176,13 @@ def addEvent():
         return jsonify({"error": "Firestore-Fehler", "details": str(e)}), 500
     return jsonify({"status": "ok"}), 201
 
+@app.route("/events/<event_id>", methods=["DELETE"])
+def deleteEvent(event_id):
+    try:
+        db_methods.delete_event(event_id)
+    except Exception as e:
+        return jsonify({"error": "Firestore-Fehler", "details": str(e)}), 500
+    return jsonify({"status": "ok"})
+
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=False)

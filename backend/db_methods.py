@@ -77,3 +77,6 @@ def add_event(name, time, series=False, repeat="none"):
         "series": series,
         "repeat": repeat if series else "none",
     })
+
+def delete_event(event_id):
+    get_db().collection(EVENTS_COLLECTION).document(event_id).delete()

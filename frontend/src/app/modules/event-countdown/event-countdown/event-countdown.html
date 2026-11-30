@@ -46,8 +46,20 @@
         }
         <div class="upCommingEvents">
             <strong>Nächste Events:</strong>
-            @for (item of singleEvents(); track $index) {
-                <p>{{ item.name }} {{ item.time | date: 'dd.MM.yyyy HH:mm' }}</p>
+            @for (item of upcomingEvents(); track item.id) {
+                <p class="eventRow">
+                    <span>
+                        {{ item.name }} {{ item.time | date: 'dd.MM.yyyy HH:mm' }}
+                        @if (item.series && detail()) {
+                            <mat-icon class="repeatIcon" title="Serientermin">repeat</mat-icon>
+                        }
+                    </span>
+                    @if (detail()) {
+                        <button mat-icon-button class="deleteEvent" (click)="deleteEvent(item.id)" aria-label="Event löschen">
+                            <mat-icon>delete</mat-icon>
+                        </button>
+                    }
+                </p>
             } @empty {
                 <p>Keine anstehenden Events</p>
             }

@@ -93,11 +93,6 @@ dialog::backdrop {
     place-items: center;
 }
 
-.upCommingEvents p{
-    display: grid;
-    place-items: center;
-}
-
 hr {
     width: 100%;
     margin: 0;
@@ -136,4 +131,42 @@ p {
     font-size: min(1cqw, 2cqh);
     font-weight: bold;
     text-align: center;
+}
+
+.upCommingEvents p {
+    text-align: center;
+}
+
+.upCommingEvents .eventRow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4em;
+}
+
+.deleteEvent {
+    --size: min(4.5cqw, 6cqh);
+    --icon: calc(var(--size) * 0.6);
+    --mat-icon-button-state-layer-size: var(--size);
+    --mat-icon-button-icon-size: var(--icon);
+    --mat-icon-button-icon-color: var(--color-text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--size);
+    height: var(--size);
+    padding: 0;
+
+    mat-icon {
+        width: var(--icon);
+        height: var(--icon);
+        font-size: var(--icon);
+    }
+}
+
+.repeatIcon {
+    width: 1em;
+    height: 1em;
+    font-size: 1em;
+    vertical-align: middle;
 }
