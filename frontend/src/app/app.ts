@@ -92,6 +92,10 @@ export class App implements OnInit, OnDestroy {
   private restartIdleTimer() {
     clearTimeout(this.idleTimer);
     this.idleTimer = setTimeout(() => {
+      if (this.onAdminPage()) {
+        this.restartIdleTimer();
+        return;
+      }
       this.setState('dim');
       this.router.navigateByUrl('/');
     }, IDLE_MS);
@@ -110,7 +114,7 @@ export class App implements OnInit, OnDestroy {
       // Backend nicht erreichbar: mit den zuletzt bekannten Zeiten weitermachen
     }
 
-    const sleeping = this.isSleepTime(new Date());
+    const sleeping = !this.onAdminPage() && this.isSleepTime(new Date());
     if (sleeping && this.displayState() !== 'sleep') {
       clearTimeout(this.idleTimer);
       this.setState('sleep');
@@ -138,6 +142,10 @@ export class App implements OnInit, OnDestroy {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ state }),
     }).catch(() => console.log('Display konnte nicht geschaltet werden'));
+  }
+
+  private onAdminPage() {
+    return window.location.pathname.startsWith('/admin');
   }
 
   ngOnDestroy(): void {
