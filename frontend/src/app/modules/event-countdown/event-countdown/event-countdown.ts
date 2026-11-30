@@ -3,6 +3,7 @@ import { Component, ElementRef, computed, OnDestroy, OnInit, signal, viewChild, 
 import { FormsModule, NgForm } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { Keyboard } from '../../../shared/keyboard/keyboard';
 
 export type Repeat = 'none' | 'daily' | 'weekly' | 'monthly' | 'yearly';
 
@@ -63,7 +64,7 @@ export function nextOccurrence(event: CountdownEvent, now: number): Date {
 
 @Component({
   selector: 'app-event-countdown',
-  imports: [DatePipe, FormsModule, MatButtonModule, MatIconModule],
+  imports: [DatePipe, FormsModule, MatButtonModule, MatIconModule, Keyboard],
   templateUrl: './event-countdown.html',
   styleUrl: './event-countdown.scss',
 })
