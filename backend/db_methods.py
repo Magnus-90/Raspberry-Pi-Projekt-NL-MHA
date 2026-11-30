@@ -1,7 +1,8 @@
 import os
 import firebase_admin
 from firebase_admin import credentials, firestore
-from werkzeug.security import generate_password_hash
+import hashlib
+import db_methods
 
 KEY_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "db", "raspi-projekt-mha-nl-firebase-adminsdk-fbsvc-8c6d294ced.json")
 
@@ -82,11 +83,24 @@ def add_event(name, time, series=False, repeat="none"):
 def delete_event(event_id):
     get_db().collection(EVENTS_COLLECTION).document(event_id).delete()
 
+def hash_password(password):
+    return hashlib.sha256(password.encode()).hexdigest()
+
+def verify_password(password):
+    try:
+        stored = db_methods.get_password_hash()
+    except Exception:
+            stored = None
+    if hash_password(password) == stored:
+        return True
+    else: 
+        return False
+
 def get_password_hash():
     snap = get_db().collection(SETTINGS_COLLECTION).document("auth").get()
     return (snap.to_dict() or {}).get("password_hash")
 
 def set_password_hash(password):
     get_db().collection(SETTINGS_COLLECTION).document("auth").set(
-        {"password_hash" : generate_password_hash(password)}
+        {"password_hash": hash_password(password)}
     )

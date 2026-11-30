@@ -1,9 +1,7 @@
 import os
-import hmac
 import time
 import secrets
 from functools import wraps
-from werkzeug.security import check_password_hash
 import db_methods
 from flask import jsonify, request
 
@@ -46,12 +44,4 @@ def require_admin(f):
     return wrapper
 
 def password_ok(password):
-    try:
-        stored = db_methods.get_password_hash()
-    except Exception:
-        stored = None
-    if stored:
-        return check_password_hash(stored, password)
-    return bool(ADMIN_PASSWORD) and hmac.compare_digest(
-        password.encode(), ADMIN_PASSWORD.encode()
-    )
+    return db_methods.verify_password(password)
