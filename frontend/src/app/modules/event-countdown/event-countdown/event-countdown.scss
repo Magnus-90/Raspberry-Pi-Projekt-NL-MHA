@@ -30,14 +30,19 @@ dialog::backdrop {
     padding: 1em 1.5em;
     border: 1px solid var(--color-border);
     border-radius: 8px;
-    *{
-        font-size: min(2cqw, 2.5cqh);
+
+    input, label, p, select {
+        font-size: min(2cqw, 4cqh);
+    }
+
+    button {
+        font-size: min(2cqw, 3cqh);
     }
 }
 
 .eventForm input[type='checkbox'] {
-    width: 1em;
-    height: 1em;
+    width: 1.6em;
+    height: 1.6em;
     margin-right: 0.4em;
     vertical-align: middle;
     accent-color: var(--color-primary);
