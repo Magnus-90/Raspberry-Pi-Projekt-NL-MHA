@@ -1,0 +1,10 @@
+.keyboard {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1100;
+    padding: 8px;
+    background-color: var(--color-surface);
+    border-top: 2px solid var(--color-border);
+}

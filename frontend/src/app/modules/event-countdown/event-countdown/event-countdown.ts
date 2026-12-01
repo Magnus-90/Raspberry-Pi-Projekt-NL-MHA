@@ -1,6 +1,9 @@
 import { DatePipe } from '@angular/common';
 import { Component, ElementRef, computed, OnDestroy, OnInit, signal, viewChild, input, booleanAttribute } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { Keyboard } from '../../../shared/keyboard/keyboard';
 
 export type Repeat = 'none' | 'daily' | 'weekly' | 'monthly' | 'yearly';
 
@@ -61,7 +64,7 @@ export function nextOccurrence(event: CountdownEvent, now: number): Date {
 
 @Component({
   selector: 'app-event-countdown',
-  imports: [DatePipe, FormsModule],
+  imports: [DatePipe, FormsModule, MatButtonModule, MatIconModule, Keyboard],
   templateUrl: './event-countdown.html',
   styleUrl: './event-countdown.scss',
 })
@@ -124,6 +127,22 @@ hideEventForm() {
       this.formValues.set(form.value);
       console.log('Daten:', this.formValues()); 
       this.sendEventForm();
+    }
+  }
+
+  async deleteEvent(id : string){
+    try{
+      const response = await fetch(`${this.url}/events/${id}`, {
+        method: "DELETE",
+      });
+      if (!response.ok){
+        this.dashboardError.set("Event konnte nicht gelöscht werden.");
+        return;
+      }
+      await this.loadEventData();
+    } catch (e){
+      console.error("Event löschen", e);
+      this.dashboardError.set("Backend nicht erreichbar.");
     }
   }
 
