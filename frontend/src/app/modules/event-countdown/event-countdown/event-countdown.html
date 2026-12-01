@@ -13,7 +13,7 @@
         <form #form="ngForm" (ngSubmit)="onSubmit(form)">
             <input type="text" name="name" placeholder="Name eingeben" ngModel required>
             <input type="datetime-local" name="time" ngModel required>
-            <label><input type="checkbox" name="series" ngModel> Serientermin?</label>
+            <label><input class="checkbox" type="checkbox" name="series" ngModel> Serientermin?</label>
             @if (form.value.series) {
                 <select name="repeat" ngModel="weekly">
                     <option value="daily">Täglich</option>
@@ -23,12 +23,13 @@
                 </select>
             }
             <br>
-            <button type="button" (click)="hideEventForm()">Abbrechen</button>
-            <button type="submit">Speichern</button>
+            <button class="formbutton" type="button" (click)="hideEventForm()">Abbrechen</button>
+            <button class="formbutton" type="submit">Speichern</button>
         </form>
         @if (error()) {
             <p class="error">{{ error() }}</p>
         }
+        <app-keyboard />
     </dialog>
     @if (dashboardError()) {
             <p class="dashboardError">{{ dashboardError() }}</p>
@@ -46,8 +47,20 @@
         }
         <div class="upCommingEvents">
             <strong>Nächste Events:</strong>
-            @for (item of singleEvents(); track $index) {
-                <p>{{ item.name }} {{ item.time | date: 'dd.MM.yyyy HH:mm' }}</p>
+            @for (item of upcomingEvents(); track item.id) {
+                <p class="eventRow">
+                    <span>
+                        {{ item.name }} {{ item.time | date: 'dd.MM.yyyy HH:mm' }}
+                        @if (item.series && detail()) {
+                            <mat-icon class="repeatIcon" title="Serientermin">repeat</mat-icon>
+                        }
+                    </span>
+                    @if (detail()) {
+                        <button mat-icon-button class="deleteEvent" (click)="deleteEvent(item.id)" aria-label="Event löschen">
+                            <mat-icon>delete</mat-icon>
+                        </button>
+                    }
+                </p>
             } @empty {
                 <p>Keine anstehenden Events</p>
             }

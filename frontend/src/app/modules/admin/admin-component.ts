@@ -48,6 +48,8 @@ export class AdminComponent implements OnInit, OnDestroy {
   public primarycolor = signal(DEFAULT_PRIMARY);
   public secondarycolor = signal(DEFAULT_SECONDARY);
   public darkmode = signal(false);
+  public oldPassword = signal('');
+  public newPassword = signal('');
 
   private authHeaders() {
     return {
@@ -77,7 +79,9 @@ export class AdminComponent implements OnInit, OnDestroy {
         this.error.set(
           response.status === 401
             ? 'Falsches Passwort'
-            : `Login fehlgeschlagen: ${response.status}`,
+            : response.status === 429
+              ? 'Zu viele Versuche, bitte kurz warten'
+              : `Login fehlgeschlagen: ${response.status}`,
         );
         return;
       }
@@ -88,6 +92,27 @@ export class AdminComponent implements OnInit, OnDestroy {
       await this.loadData();
     } catch (error) {
       this.error.set(`Login fehlgeschlagen: ${error}`);
+    }
+  }
+
+  async changePassword() {
+    try {
+      const response = await fetch(`${this.url}/password`, {
+        method: 'POST',
+        headers: this.authHeaders(),
+        body: JSON.stringify({ old: this.oldPassword(), new: this.newPassword() }),
+      });
+      if (!response.ok) {
+        const data = await response.json().catch(() => null);
+        this.error.set(data?.error ?? `Passwort ändern fehlgeschlagen: ${response.status}`);
+        return;
+      }
+      this.oldPassword.set('');
+      this.newPassword.set('');
+      this.error.set('');
+      this.info.set('Passwort geändert');
+    } catch (error) {
+      this.error.set(`Passwort ändern fehlgeschlagen: ${error}`);
     }
   }
 
